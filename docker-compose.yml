@@ -1,0 +1,31 @@
+# Версия формата docker-compose файла
+version: "3.7"
+
+# Определение сервисов (контейнеров)
+services:
+  app:
+    # Собрать образ из Dockerfile в текущей директории
+    build: .
+    # Монитрование томов (подключение файлов/папок) с хоста в контейнер
+    volumes:
+      - .:/app
+    # Порядок запуска контейнеров
+    depends_on:
+      - db_psql
+      
+  db_psql:
+    # Используем готовый образ
+    image: postgres:15
+    # Имена переменных предопределены в стандартном образе. Берём их из .env
+    environment:
+      - POSTGRES_DB=${DB_NAME}  
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+    # Постоянное хранилище для данных базы (не теряются при перезапуске контейнера)
+    # Стандартный путь из официального образа
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+# Создаём том
+volumes:
+  postgres_data:
